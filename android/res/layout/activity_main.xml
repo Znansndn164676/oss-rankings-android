@@ -73,11 +73,20 @@
                 android:textSize="11sp" />
         </LinearLayout>
 
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="40dp"
+            android:text="github.com/Znansndn164676 · 2378723591@qq.com"
+            android:textColor="#5f7891"
+            android:textSize="10.5sp" />
+
         <ProgressBar
             android:layout_width="22dp"
             android:layout_height="22dp"
             android:layout_gravity="bottom|center_horizontal"
-            android:layout_marginBottom="64dp"
+            android:layout_marginBottom="72dp"
             android:indeterminate="true"
             android:indeterminateTint="#7aa2ff" />
     </FrameLayout>

@@ -16,7 +16,7 @@ rm -rf "$OUT/gen"/* "$OUT/classes"/* "$OUT/dex"/*
 "$BT/aapt2" link -o "$OUT/base.apk" -I "$AJ" \
   --manifest "$ROOT/AndroidManifest.xml" -A "$ROOT/assets" "$OUT/res.zip" \
   --java "$OUT/gen" --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code 3 --version-name 1.2 --auto-add-overlay
+  --version-code 4 --version-name 1.3 --auto-add-overlay
 
 javac -source 8 -target 8 -bootclasspath "$AJ" -d "$OUT/classes" \
   $(find "$ROOT/src" "$OUT/gen" -name "*.java")
@@ -36,6 +36,6 @@ if [ ! -f "$KS" ]; then
     -dname "CN=Android Debug,O=Android,C=US"
 fi
 "$BT/apksigner" sign --ks "$KS" --ks-pass pass:android --key-pass pass:android \
-  --ks-key-alias androiddebugkey --out "$ROOT/../release/开源项目热门榜单-v1.2.apk" "$OUT/aligned.apk"
-"$BT/apksigner" verify "$ROOT/../release/开源项目热门榜单-v1.2.apk"
-echo "构建完成: ../release/开源项目热门榜单-v1.2.apk"
+  --ks-key-alias androiddebugkey --out "$ROOT/../release/开源项目热门榜单-v1.3.apk" "$OUT/aligned.apk"
+"$BT/apksigner" verify "$ROOT/../release/开源项目热门榜单-v1.3.apk"
+echo "构建完成: ../release/开源项目热门榜单-v1.3.apk"
