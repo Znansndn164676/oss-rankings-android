@@ -60,7 +60,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:text="开源榜单 · 每日定时更新"
+                android:text="开源项目热门榜单 · 每日定时更新"
                 android:textColor="#9fb3c8"
                 android:textSize="13sp" />
 

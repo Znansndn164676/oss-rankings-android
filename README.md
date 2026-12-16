@@ -1,10 +1,10 @@
-# 开源榜单导航 · Android
+# 开源项目热门榜单 · Android
 
 把「开源榜单书签导航」网页封装成的安卓 App（WebView 壳）。深色主题、内置离线资源、支持启动页与一键检查更新。
 
 ## 下载
 
-在 [Releases](../../releases) 页面下载最新 APK：`oss-rankings-nav-v1.1.apk`
+在 [Releases](../../releases) 页面下载最新 APK：`开源项目热门榜单-v1.2.apk`
 
 - 支持 Android 7.0+（minSdk 24 / targetSdk 34）
 - 仅申请 `INTERNET` 权限
@@ -36,7 +36,7 @@
 │   ├── src/com/ossrank/nav/MainActivity.java
 │   └── build.sh                # 一键构建脚本
 └── release/
-    └── oss-rankings-nav-v1.1.apk
+    └── 开源项目热门榜单-v1.2.apk
 ```
 
 ## 构建
