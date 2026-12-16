@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>开源项目榜单 · 书签导航</title>
+<script src="update-data.js"></script>
+<style>
+  :root{
+    --bg:#0f1117; --card:#181b24; --card-hover:#20242f; --text:#e8eaf0; --muted:#98a0b3;
+    --border:#2a2f3d; --accent:#6b8afd; --accent2:#a06bff; --chip:#232838;
+    --gold:#f5b301; --shadow:0 8px 30px rgba(0,0,0,.35);
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px 80px}
+  header{padding:54px 0 36px;position:relative}
+  .badge{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--accent);background:rgba(107,138,253,.12);border:1px solid rgba(107,138,253,.3);padding:5px 13px;border-radius:20px;margin-bottom:18px;font-weight:600}
+  .badge .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(107,138,253,.18)}
+  h1{font-size:clamp(30px,5vw,46px);font-weight:800;letter-spacing:-.5px;line-height:1.15;margin-bottom:12px}
+  h1 .grad{background:linear-gradient(100deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:var(--muted);font-size:15px;max-width:640px}
+  .stats{display:flex;gap:28px;margin-top:24px;flex-wrap:wrap}
+  .stat b{font-size:22px;font-weight:800;display:block}
+  .stat span{font-size:12px;color:var(--muted)}
+  .toolbar{position:sticky;top:0;z-index:20;background:rgba(15,17,23,.88);backdrop-filter:blur(14px);padding:14px 0;border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+  .search{flex:1;min-width:220px;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 14px;transition:.2s}
+  .search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(107,138,253,.15)}
+  .search svg{flex-shrink:0;color:var(--muted)}
+  .search input{border:none;outline:none;background:transparent;color:var(--text);font-size:14px;width:100%}
+  .search input::placeholder{color:var(--muted)}
+  .filters{display:flex;gap:7px;flex-wrap:wrap}
+  .fbtn{border:1px solid var(--border);background:var(--card);color:var(--muted);font-size:12.5px;padding:8px 14px;border-radius:10px;cursor:pointer;transition:.2s;white-space:nowrap}
+  .fbtn:hover{color:var(--text);border-color:var(--accent)}
+  .fbtn.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+  .section{margin-top:40px}
+  .sec-head{display:flex;align-items:center;gap:11px;margin-bottom:16px}
+  .sec-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:18px}
+  .sec-head h2{font-size:19px;font-weight:700}
+  .sec-head .cnt{font-size:12px;color:var(--muted);background:var(--chip);padding:3px 10px;border-radius:20px;margin-left:2px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:11px;text-decoration:none;color:inherit;transition:transform .18s,box-shadow .18s,border-color .18s;position:relative;overflow:hidden}
+  .card::before{content:"";position:absolute;top:0;left:0;height:3px;width:0;background:var(--c);transition:width .25s}
+  .card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--c);background:var(--card-hover)}
+  .card:hover::before{width:100%}
+  .card-top{display:flex;align-items:center;gap:12px}
+  .cico{width:42px;height:42px;border-radius:11px;flex-shrink:0;display:grid;place-items:center;font-size:21px;background:var(--chip)}
+  .cname{font-size:15.5px;font-weight:700;line-height:1.25}
+  .chost{font-size:11.5px;color:var(--muted);margin-top:2px}
+  .cdesc{font-size:13px;color:var(--muted);line-height:1.5;flex:1}
+  .ctags{display:flex;gap:6px;flex-wrap:wrap}
+  .tag{font-size:11px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);border:1px solid color-mix(in srgb,var(--c) 28%,transparent);padding:3px 9px;border-radius:20px}
+  .card-foot{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:2px;border-top:1px solid var(--border);padding-top:11px}
+  .visit{display:inline-flex;align-items:center;gap:5px;color:var(--c);font-weight:600}
+  .card:hover .visit .arrow{transform:translate(2px,-2px)}
+  .arrow{transition:transform .18s;display:inline-block}
+  .empty{display:none;text-align:center;padding:60px 20px;color:var(--muted)}
+  /* 更新提醒横幅 */
+  .notice{display:none;align-items:flex-start;gap:14px;background:linear-gradient(100deg,rgba(107,138,253,.14),rgba(160,107,255,.1));border:1px solid rgba(107,138,253,.35);border-radius:16px;padding:16px 18px;margin-top:26px}
+  .notice.show{display:flex}
+  .notice .bell{width:40px;height:40px;border-radius:11px;flex-shrink:0;display:grid;place-items:center;font-size:20px;background:rgba(107,138,253,.2)}
+  .notice .nbody{flex:1;min-width:0}
+  .notice .ntitle{font-size:14px;font-weight:700;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .notice .ntime{font-size:11px;color:var(--muted);font-weight:400}
+  .notice .nsum{font-size:13px;color:var(--text);margin-top:4px}
+  .notice .nlist{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .notice .npill{font-size:11.5px;background:var(--card);border:1px solid var(--border);border-radius:9px;padding:5px 10px;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--text);transition:.15s}
+  .notice .npill:hover{border-color:var(--accent);background:var(--chip)}
+  .notice .npill b{color:var(--accent)}
+  .notice .npill.up b{color:#38d39f}
+  .notice .close{border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:18px;line-height:1;padding:2px 4px}
+  .notice .close:hover{color:var(--text)}
+  .flag{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:6px;letter-spacing:.3px;flex-shrink:0}
+  .flag.new{background:rgba(241,97,109,.18);color:#ff6b78;border:1px solid rgba(241,97,109,.35)}
+  .flag.up{background:rgba(56,211,159,.15);color:#38d39f;border:1px solid rgba(56,211,159,.32)}
+  /* 在线自动抓取 */
+  .nlive{display:none;flex-direction:column;gap:9px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--border)}
+  .nlive.show{display:flex}
+  .nlive-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+  .live-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block;box-shadow:0 0 0 3px rgba(107,138,253,.18)}
+  .live-refresh{margin-left:auto;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:11.5px;padding:5px 11px;border-radius:8px;cursor:pointer;transition:.15s;font-family:inherit}
+  .live-refresh:hover{border-color:var(--accent);color:var(--accent)}
+  .live-refresh:disabled{opacity:.55;cursor:default}
+  .nlive-list{display:flex;gap:7px;flex-wrap:wrap}
+  footer{margin-top:60px;padding-top:24px;border-top:1px solid var(--border);color:var(--muted);font-size:12.5px;line-height:1.8}
+  footer b{color:var(--text)}
+  @media(max-width:640px){header{padding:36px 0 26px}.stats{gap:18px}.grid{grid-template-columns:1fr}.toolbar{position:static}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="badge"><span class="dot"></span>开发者工具导航 · 每日更新</div>
+    <h1>开源项目<span class="grad">榜单书签</span></h1>
+    <p class="sub">国内已归纳好的 GitHub / Gitee 热门榜单一站汇总。按分类浏览、关键词搜索，点击即可直达原站，第一时间发现值得关注的开源项目。</p>
+    <div class="stats">
+      <div class="stat"><b id="statSites">0</b><span>收录站点</span></div>
+      <div class="stat"><b id="statCats">0</b><span>分类板块</span></div>
+      <div class="stat"><b>6</b><span>榜单维度</span></div>
+    </div>
+  </header>
+
+  <div class="notice" id="notice">
+    <div class="bell">🔔</div>
+    <div class="nbody">
+      <div class="ntitle"><span id="nTitle">榜单更新提醒</span><span class="ntime" id="nTime"></span></div>
+      <div class="nsum" id="nSum"></div>
+      <div class="nlist" id="nList"></div>
+      <div class="nlive" id="nLive">
+        <div class="nlive-bar">
+          <span class="live-dot"></span>
+          <span id="liveStatus">在线抓取中…</span>
+          <button class="live-refresh" id="liveBtn" title="立即在线抓取最新数据">↻ 立即抓取</button>
+          <button class="live-refresh" id="liveNotify" title="有新项目上榜时弹出桌面通知" style="display:none">开启通知</button>
+        </div>
+        <div class="nlive-list" id="liveList"></div>
+      </div>
+    </div>
+    <button class="close" id="nClose" title="关闭提醒">×</button>
+  </div>
+
+  <div class="toolbar">
+    <div class="search">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4-4"/></svg>
+      <input id="q" type="text" placeholder="搜索站点名称、简介或标签…" autocomplete="off">
+    </div>
+    <div class="filters" id="filters"></div>
+  </div>
+
+  <main id="main"></main>
+  <div class="empty" id="empty">没有匹配的站点，换个关键词试试 🔍</div>
+
+  <footer>
+    <p><b>使用说明：</b>所有链接均为第三方开源榜单聚合站，数据与 GitHub 官方 Trending 在口径（如“今日新增 Star”算法）和刷新时效上略有差异，精确数值请以官方仓库页为准。</p>
+    <p>分类中的 🇨🇳 标记代表国内团队或中文作者主导的项目 / 面向中文开发者的榜单。页面为静态书签导航，收藏后即可长期访问。</p>
+  </footer>
+</div>
+
+<script>
+const CATEGORIES = [
+  {
+    id:"trend", icon:"🔥", name:"每日趋势 · Trending", color:"#6b8afd",
+    sites:[
+      {name:"GitHub Trending",host:"github.com/trending",url:"https://github.com/trending?since=daily",emoji:"⭐",desc:"官方趋势榜，按今日新增 Star 排序，支持日/周/月与语言分类切换。",tags:["官方","日榜"]},
+      {name:"github.day",host:"github.day/trending",url:"https://github.day/trending",emoji:"⚡",desc:"GitHub Trending 小时级刷新镜像，带今日新增 Star，加载快。",tags:["镜像","小时刷新"]},
+      {name:"HotRepo 今日热榜",host:"hotrepo.ai/zh",url:"https://hotrepo.ai/zh",emoji:"🌡️",desc:"Trending 中文解读，追踪近 14 天走势、历史最高名次与涨跌幅。",tags:["中文解读","趋势"]},
+      {name:"open-repo 飙升榜",host:"open-repo.com",url:"https://www.open-repo.com/",emoji:"📈",desc:"今日/本周/本月三维飙升榜，另有新生爆款、综合热度、Fork 飙升。",tags:["飙升榜","多维"]},
+      {name:"开源榜",host:"kaiyuanbang.cn",url:"https://kaiyuanbang.cn/",emoji:"🏆",desc:"今日热门开源项目，中文解读与 24h Star 增长，支持对比收藏。",tags:["日榜","中文解读"]}
+    ]
+  },
+  {
+    id:"cn", icon:"🇨🇳", name:"国内平台 · Gitee", color:"#f0616d",
+    sites:[
+      {name:"Gitee 热门项目",host:"gitee.com/explore",url:"https://gitee.com/explore",emoji:"🚀",desc:"码云官方热门项目榜，Java 企业级开发生态为主，可按语言筛选。",tags:["国内平台","官方"]},
+      {name:"GVP 精选",host:"gitee.com/explore/gvp",url:"https://gitee.com/explore/gvp",emoji:"💎",desc:"Gitee 官方 GVP（最有价值开源项目）认证精选，质量有保障。",tags:["精选","认证"]}
+    ]
+  },
+  {
+    id:"curated", icon:"📚", name:"精选 · 入门项目", color:"#a06bff",
+    sites:[
+      {name:"HelloGitHub",host:"hellogithub.com",url:"https://www.hellogithub.com/",emoji:"🎉",desc:"国内最知名，每月 28 号精选有趣、入门级开源项目，中文解读降低阅读门槛。",tags:["月刊","精选"]},
+      {name:"HelloGitHub 开源榜",host:"tunbang.com/hot/hellogithub",url:"https://tunbang.com/hot/hellogithub",emoji:"🐬",desc:"每 30 分钟同步 HelloGitHub 公开榜热度，归一化指数便于跨平台比较。",tags:["实时","热度"]}
+    ]
+  },
+  {
+    id:"agg", icon:"🌐", name:"综合热榜 · 聚合", color:"#28b08a",
+    sites:[
+      {name:"今日热榜 tophub",host:"tophub.today",url:"https://tophub.today/",emoji:"🔥",desc:"聚合 GitHub / CSDN / 知乎 / 微博等数十个平台热榜，一站式浏览。",tags:["综合","聚合"]},
+      {name:"今日热榜 · 开发",host:"top.goodssoft.com",url:"https://top.goodssoft.com/?category=%E5%BC%80%E5%8F%91",emoji:"📰",desc:"开发类聚合页，含 GitHub Trending 与 CSDN 综合热榜板块。",tags:["综合","开发"]}
+    ]
+  },
+  {
+    id:"chinese", icon:"中文", name:"中文项目 · 专榜", color:"#e0a020",
+    sites:[
+      {name:"GitHub 中文项目榜",host:"github.locker/topics/chinese",url:"https://github.locker/topics/chinese",emoji:"中",desc:"追踪 1000+ 中文项目，含按日 Star 增速排名的热门中文仓库。",tags:["中文项目","专榜"]}
+    ]
+  },
+  {
+    id:"android", icon:"🤖", name:"安卓开源 · 榜单", color:"#3ddc84",
+    sites:[
+      {name:"GitHub Topics · Android",host:"github.com/topics/android",url:"https://github.com/topics/android",emoji:"🤖",desc:"官方 Android 主题聚合，按 Star 排序的安卓开源项目，持续更新。",tags:["安卓","官方专题"]},
+      {name:"GitHub Trending · Kotlin",host:"github.com/trending/kotlin",url:"https://github.com/trending/kotlin?since=daily",emoji:"🔥",desc:"安卓主力语言 Kotlin 的每日趋势榜，按今日新增 Star 排序。",tags:["日榜","Kotlin"]},
+      {name:"Android 开源项目分类汇总",host:"github.com/Trinea/android-open-project",url:"https://github.com/Trinea/android-open-project",emoji:"📚",desc:"国内最经典的安卓开源项目分类整理，覆盖 UI、网络、图片、架构等数十类。",tags:["中文","分类汇总"]},
+      {name:"awesome-android",host:"github.com/JStumpp/awesome-android",url:"https://github.com/JStumpp/awesome-android",emoji:"🧰",desc:"社区精选安卓开源库与工具清单，按功能分类，适合按需挑选。",tags:["Awesome","库合集"]},
+      {name:"awesome-android-ui",host:"github.com/wasabeef/awesome-android-ui",url:"https://github.com/wasabeef/awesome-android-ui",emoji:"🎨",desc:"安卓 UI 组件与动效开源库精选，带效果预览图。",tags:["UI 组件","精选"]},
+      {name:"HelloGitHub · Android",host:"hellogithub.com",url:"https://www.hellogithub.com/?tag=Android",emoji:"✍️",desc:"HelloGitHub 月刊按 Android 标签筛选的精选项目，中文解读、适合上手。",tags:["月刊精选","中文解读"]}
+    ]
+  },
+  {
+    id:"digest", icon:"✍️", name:"每日速报 · 文章", color:"#4aa3df",
+    sites:[
+      {name:"腾讯云 GitHub 日榜速报",host:"developer.cloud.tencent.com",url:"https://developer.cloud.tencent.com/",emoji:"📝",desc:"每日按 24h Star 增量筛选 20 个项目并附中文详解，适合深度阅读。",tags:["每日文章","解读"]},
+      {name:"GitHub 趋势榜 · YourTools",host:"tools.wflynn.cn",url:"https://tools.wflynn.cn/aitools/github-trending",emoji:"🛠️",desc:"每日更新的 GitHub 趋势榜数据源，多家速报站点引用。",tags:["数据源","每日"]}
+    ]
+  }
+];
+
+const main = document.getElementById("main");
+const filters = document.getElementById("filters");
+const q = document.getElementById("q");
+const empty = document.getElementById("empty");
+
+// 统计
+document.getElementById("statSites").textContent = CATEGORIES.reduce((n,c)=>n+c.sites.length,0);
+document.getElementById("statCats").textContent = CATEGORIES.length;
+
+// 分类筛选按钮
+["全部", ...CATEGORIES.map(c=>c.name)].forEach((name,i)=>{
+  const b=document.createElement("button");
+  b.className="fbtn"+(i===0?" on":"");
+  b.textContent=name;
+  b.dataset.idx=i-1;
+  b.onclick=()=>{
+    document.querySelectorAll(".fbtn").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");
+    applyFilter();
+  };
+  filters.appendChild(b);
+});
+
+// 渲染站点
+CATEGORIES.forEach((cat,ci)=>{
+  const sec=document.createElement("section");
+  sec.className="section";
+  sec.dataset.cat=ci;
+  const iconBg=`color-mix(in srgb,${cat.color} 18%,transparent)`;
+  let cards="";
+  cat.sites.forEach(s=>{
+    const searchBlob=(s.name+" "+s.host+" "+s.desc+" "+s.tags.join(" ")).toLowerCase();
+    cards+=`<a class="card" href="${s.url}" target="_blank" rel="noopener" style="--c:${cat.color}" data-blob="${searchBlob.replace(/"/g,'&quot;')}">
+      <div class="card-top">
+        <div class="cico" style="background:${iconBg}">${s.emoji}</div>
+        <div><div class="cname">${s.name}</div><div class="chost">${s.host}</div></div>
+      </div>
+      <div class="cdesc">${s.desc}</div>
+      <div class="ctags">${s.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
+      <div class="card-foot"><span>访问网站</span><span class="visit">打开 <span class="arrow">↗</span></span></div>
+    </a>`;
+  });
+  sec.innerHTML=`<div class="sec-head"><div class="sec-icon" style="background:${iconBg};color:${cat.color};font-weight:800">${cat.icon}</div><h2>${cat.name}</h2><span class="cnt">${cat.sites.length} 个站点</span></div><div class="grid">${cards}</div>`;
+  main.appendChild(sec);
+});
+
+function applyFilter(){
+  const term=q.value.trim().toLowerCase();
+  const activeBtn=document.querySelector(".fbtn.on");
+  const catIdx=activeBtn?parseInt(activeBtn.dataset.idx):-1;
+  let totalVisible=0;
+  document.querySelectorAll(".section").forEach(sec=>{
+    const ci=parseInt(sec.dataset.cat);
+    let vis=0;
+    sec.querySelectorAll(".card").forEach(card=>{
+      const matchCat = catIdx===-1 || catIdx===ci;
+      const matchTerm = term==="" || card.dataset.blob.includes(term);
+      const show = matchCat && matchTerm;
+      card.style.display = show?"flex":"none";
+      if(show) vis++;
+    });
+    sec.style.display = vis>0?"block":"none";
+    totalVisible+=vis;
+  });
+  empty.style.display = totalVisible===0?"block":"none";
+}
+q.addEventListener("input",applyFilter);
+
+/* ===== 更新提醒渲染 ===== */
+function renderNoticeData(D){
+  if(!D){ return; }
+  window.__ossNoticeData = D;
+  const notice=document.getElementById("notice");
+  const nTime=document.getElementById("nTime");
+  const nSum=document.getElementById("nSum");
+  const nList=document.getElementById("nList");
+  nTime.textContent="· 更新于 "+D.lastUpdate+(D.sourceLabel?" · "+D.sourceLabel:"");
+  nSum.textContent=D.summary||"";
+  const pills=[];
+  (D.newRepos||[]).slice(0,6).forEach(r=>{
+    pills.push(`<a class="npill" href="https://github.com/${r.name}" target="_blank" rel="noopener"><span class="flag new">NEW</span><b>${r.name}</b> <span style="color:var(--muted)">${r.today||""}</span></a>`);
+  });
+  (D.movers||[]).slice(0,6).forEach(r=>{
+    pills.push(`<a class="npill up" href="https://github.com/${r.name}" target="_blank" rel="noopener"><span class="flag up">↑${r.up}</span><b>${r.name}</b></a>`);
+  });
+  nList.innerHTML=pills.join("");
+  notice.classList.add("show");
+  document.getElementById("nClose").onclick=()=>{
+    notice.classList.remove("show");
+    try{sessionStorage.setItem("ossNoticeClosed","1");}catch(e){}
+  };
+  try{if(sessionStorage.getItem("ossNoticeClosed")==="1")notice.classList.remove("show");}catch(e){}
+
+  // 给匹配的卡片打标记：新上榜 / 上升（每张卡只打一次）
+  const newNames=new Set((D.newRepos||[]).map(r=>r.name));
+  const upMap={};
+  (D.movers||[]).forEach(r=>{upMap[r.name]=r.up;});
+  document.querySelectorAll(".card").forEach(card=>{
+    if(card.dataset.flagged) return;
+    const txt=(card.dataset.blob||"")+" "+card.textContent;
+    let flag="";
+    for(const n of newNames){ if(txt.toLowerCase().includes(n.toLowerCase())){flag='<span class="flag new">NEW</span>';break;} }
+    if(!flag){ for(const n in upMap){ if(txt.toLowerCase().includes(n.toLowerCase())){flag=`<span class="flag up">↑${upMap[n]}</span>`;break;} } }
+    if(flag){
+      card.dataset.flagged="1";
+      const host=card.querySelector(".chost");
+      if(host) host.insertAdjacentHTML("beforeend"," &nbsp;"+flag);
+    }
+  });
+}
+(function renderNotice(){ renderNoticeData(window.OSS_UPDATE_DATA); })();
+
+/* ===== 云端数据源（GitHub Actions 定时抓取后提交的 data.json） ===== */
+(function cloudFetch(){
+  const URL="https://raw.githubusercontent.com/Znansndn164676/oss-rankings/main/data.json";
+  if(URL.indexOf("Znansndn164676")>=0) return;
+  const newer=cloud=>{
+    const cur=window.__ossNoticeData;
+    if(!cur||!cur.lastUpdate) return true;
+    return String(cloud.lastUpdate) >= String(cur.lastUpdate);
+  };
+  function apply(d,label){
+    if(!d||!d.lastUpdate) return;
+    if(!newer(d)) return;
+    d.sourceLabel=label;
+    renderNoticeData(d);
+  }
+  // 先尝试用上次云端缓存秒开（标注为缓存）
+  try{
+    const cached=JSON.parse(localStorage.getItem("ossCloudCache")||"null");
+    if(cached) apply(cached,"云端缓存");
+  }catch(e){}
+  const url=URL+"?t="+Date.now();
+  fetch(url,{cache:"no-store"})
+    .then(r=>{ if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); })
+    .then(d=>{
+      try{localStorage.setItem("ossCloudCache",JSON.stringify(d));}catch(e){}
+      apply(d,"云端·GitHub Actions");
+    })
+    .catch(err=>console.warn("cloud fetch failed",err));
+})();
+
+/* ===== 在线自动抓取（GitHub Search API，支持跨域，纯前端即可跑） ===== */
+(function liveFetch(){
+  const API="https://api.github.com/search/repositories";
+  const K_LAST="ossLiveLast", K_SEEN="ossLiveSeen", K_CACHE="ossLiveCache";
+  const TTL=30*60*1000;   // 30 分钟内不重复抓，超过就自动抓
+  let busy=false;
+  const notice=document.getElementById("notice");
+  const nLive=document.getElementById("nLive");
+  const liveStatus=document.getElementById("liveStatus");
+  const liveList=document.getElementById("liveList");
+  const liveBtn=document.getElementById("liveBtn");
+
+  function store(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+  function read(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch(e){return null;}}
+
+  function ago(ts){
+    if(!ts) return "";
+    const m=Math.floor((Date.now()-ts)/60000);
+    if(m<1) return "刚刚";
+    if(m<60) return m+" 分钟前";
+    const h=Math.floor(m/60);
+    return h<24 ? h+" 小时前" : Math.floor(h/24)+" 天前";
+  }
+
+  function renderLive(data){
+    if(!data) return;
+    notice.classList.add("show");
+    nLive.classList.add("show");
+    const fresh=data.ts ? "（"+ago(data.ts)+"）" : "";
+    liveStatus.textContent="在线抓取 · "+data.time+fresh+" · "+data.msg;
+    liveList.innerHTML=(data.items||[]).map(it=>{
+      const tag=it.isNew?'<span class="flag new">NEW</span>':'';
+      return `<a class="npill" href="https://github.com/${it.full_name}" target="_blank" rel="noopener">${tag}<b>${it.full_name}</b> <span style="color:var(--muted)">★${it.stars}</span></a>`;
+    }).join("");
+  }
+
+  function renderCache(){ renderLive(read(K_CACHE)); }
+
+  async function doFetch(force){
+    if(busy) return;
+    const now=Date.now();
+    const last=+(read(K_LAST)||0);
+    if(!force && now-last<TTL){ renderCache(); return; }
+    busy=true;
+    liveBtn.disabled=true; liveBtn.textContent="抓取中…";
+    try{
+      const since=new Date(now-7*864e5).toISOString().slice(0,10);
+      const q=encodeURIComponent("created:>"+since);
+      const r=await fetch(API+"?q="+q+"&sort=stars&order=desc&per_page=8",{headers:{Accept:"application/vnd.github+json"}});
+      if(!r.ok) throw new Error("HTTP "+r.status);
+      const d=await r.json();
+      const items=(d.items||[]).map(it=>({
+        full_name:it.full_name, stars:it.stargazers_count,
+        lang:it.language||"", desc:(it.description||"").slice(0,70)
+      }));
+      const seen=read(K_SEEN)||[];
+      const seenSet=new Set(seen);
+      let newCount=0;
+      const out=items.map(it=>{
+        const isNew=seen.length>0 && !seenSet.has(it.full_name);
+        if(isNew) newCount++;
+        return Object.assign({},it,{isNew:isNew});
+      });
+      const merged=[...new Set([...seen, ...items.map(i=>i.full_name)])].slice(-300);
+      store(K_SEEN,merged);
+      const pad=n=>String(n).padStart(2,"0");
+      const dt=new Date(now);
+      const time=pad(dt.getHours())+":"+pad(dt.getMinutes());
+      const msg = seen.length===0
+        ? "近7天新建热门项目 "+items.length+" 个，已建立基线"
+        : (newCount>0 ? "发现 "+newCount+" 个新项目" : "近7天热门新项目暂无新增");
+      const data={time:time,ts:now,msg:msg,items:out};
+      store(K_CACHE,data); store(K_LAST,now);
+      renderLive(data);
+      // 发现新项目时，若页面在后台且已授权通知，就弹一条系统通知
+      if(newCount>0 && document.hidden && window.Notification && Notification.permission==="granted"){
+        try{ new Notification("开源榜单更新",{body:"发现 "+newCount+" 个新项目上榜"}); }catch(e){}
+      }
+    }catch(err){
+      renderCache();
+      nLive.classList.add("show");
+      notice.classList.add("show");
+      liveStatus.textContent="在线抓取失败（可能被限流），已显示本地快照";
+      console.warn("live fetch failed",err);
+    }finally{
+      busy=false;
+      liveBtn.disabled=false; liveBtn.textContent="↻ 立即抓取";
+    }
+  }
+
+  renderCache();
+  liveBtn.addEventListener("click",()=>doFetch(true));
+  // 桌面通知授权按钮（仅在浏览器支持且尚未授权时显示）
+  const notifyBtn=document.getElementById("liveNotify");
+  if(notifyBtn && window.Notification){
+    if(Notification.permission==="default") notifyBtn.style.display="";
+    notifyBtn.addEventListener("click",()=>{
+      Notification.requestPermission().then(p=>{
+        notifyBtn.style.display = p==="granted" ? "none" : "";
+        if(p==="granted") notifyBtn.textContent="通知已开启";
+      });
+    });
+  }
+  // 切回页面 / 窗口获得焦点时检查一次（超过 30 分钟才真抓）
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") doFetch(false); });
+  window.addEventListener("focus",()=>doFetch(false));
+  // 页面开着时每 5 分钟静默检查一次，到点自动抓取
+  setInterval(()=>{ if(document.visibilityState==="visible") doFetch(false); }, 5*60*1000);
+  doFetch(false);
+})();
+</script>
+</body>
+</html>
